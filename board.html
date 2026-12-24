@@ -14,9 +14,18 @@ button,label{background:#fff;color:#14532d;border:0;padding:8px 12px;border-radi
 #stage{flex:1;position:relative;background:#fff;overflow:hidden}
 #page{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#msg{position:absolute;inset:0;display:none;place-items:center;font-size:64px;font-weight:bold;color:#b45309;text-shadow:2px 2px #fff;pointer-events:none}
+#msg{position:absolute;inset:0;display:none;place-items:center;font-size:64px;font-weight:bold;color:#b45309;text-shadow:2px 2px #fff;pointer-events:none;z-index:5}
 footer{display:flex;gap:8px;padding:8px;background:#14532d;justify-content:center;flex-wrap:wrap}
 .active{background:#facc15!important}
+#fun{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;place-items:center}
+#funBox{background:#fff;color:#222;width:92%;max-width:520px;border-radius:18px;padding:16px}
+#funBox h2{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{padding:16px;font-size:18px;background:#f3f4f6;color:#222}
+#big{width:100%;padding:18px;font-size:24px;background:#facc15;color:#222;margin-top:10px}
+.rain{position:fixed;top:-60px;z-index:30;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+input[type=text]{padding:12px;border-radius:8px;border:1px solid #ccc;width:70%}
 </style>
 </head>
 <body>
@@ -28,6 +37,7 @@ footer{display:flex;gap:8px;padding:8px;background:#14532d;justify-content:cente
 <button onclick="zoom(-10)">زوم -</button>
 <span>آج کے ستارے: <b id="stars">0</b> ⭐</span>
 <button onclick="addStar()">ستارہ دیں ⭐</button>
+<button onclick="openFun()" style="background:#facc15">🎉 فن کٹ</button>
 </header>
 <div id="wrap">
 <div id="praise">
@@ -54,6 +64,25 @@ footer{display:flex;gap:8px;padding:8px;background:#14532d;justify-content:cente
 <input type="color" id="color" value="#ff0000">
 <button onclick="clearAll()">سب صاف کریں</button>
 </footer>
+
+<div id="fun">
+<div id="funBox">
+<h2>🎉 فن کٹ — مزے کا خانہ <button onclick="closeFun()" style="float:left;background:#fee2e2">✕ بند کریں</button></h2>
+<div class="grid">
+<button onclick="rain(['🎉','🎊','✨'])">🎉 کنفیٹی</button>
+<button onclick="rain(['❤️','💖','💗'])">❤️ دل</button>
+<button onclick="rain(['⭐','🌟','✨'])">⭐ ستارے</button>
+<button onclick="rain(['✨','🪄','💫'])">✨ جادوئی بارش</button>
+<button onclick="rain(['🫧','⚪','🔵'])">🫧 بلبلے</button>
+<button onclick="rain(['🎈','🎈','🎈'])">🎈 غبارے</button>
+</div>
+<button id="big" onclick="closeFun();show('ماشاء اللہ 👏');rain(['🎉','⭐','❤️'])">👏 ماشاء اللہ</button>
+<p><b>حرف برسانا:</b> حرف یا لفظ لکھیں، وہی برسے گا</p>
+<input type="text" id="letter" placeholder="مثال: A یا ب">
+<button onclick="rainLetter()">برسائیں 🌧️</button>
+</div>
+</div>
+
 <script>
 let tool='pen',drawing=false,sx=0,sy=0,scale=100,stars=0;
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
@@ -75,8 +104,12 @@ if(tool=='circle'){ctx.beginPath();ctx.ellipse((sx+p.x)/2,(sy+p.y)/2,Math.abs(p.
 };
 function clearAll(){ctx.clearRect(0,0,canvas.width,canvas.height)}
 function zoom(d){scale=Math.max(50,Math.min(300,scale+d));document.getElementById('z').textContent=scale+'%';document.getElementById('page').style.transform='scale('+(scale/100)+')'}
-function show(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='grid';setTimeout(()=>m.style.display='none',2000)}
+function show(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='grid';setTimeout(()=>m.style.display='none',2500)}
 function addStar(){stars++;document.getElementById('stars').textContent=stars;show('⭐ شاباش ⭐')}
+function openFun(){document.getElementById('fun').style.display='grid'}
+function closeFun(){document.getElementById('fun').style.display='none'}
+function rain(items){closeFun();for(let i=0;i<50;i++){let s=document.createElement('span');s.className='rain';s.textContent=items[i%items.length];s.style.left=Math.random()*100+'vw';s.style.fontSize=(24+Math.random()*36)+'px';s.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4500)}}
+function rainLetter(){let v=document.getElementById('letter').value.trim()||'⭐';rain([v])}
 </script>
 </body>
 </html>
