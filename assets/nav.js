@@ -50,4 +50,4 @@
   show.addEventListener("click", function(){ set(false, true); });
   setHdr();
 })();
-(function(){if(document.querySelector('script[src*="funkit3.js"]'))return;var s=document.createElement('script');s.src='funkit3.js?v=2';document.body.appendChild(s);})();
+(function(){if(document.querySelector('script[src*="funkit3.js"]'))return;var s=document.createElement('script');s.src='assets/funkit3.js?v=2';document.body.appendChild(s);})();
