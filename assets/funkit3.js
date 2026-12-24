@@ -103,3 +103,4 @@ document.getElementById('fkPick').onclick=()=>{const n=prompt('بچوں کے ن�
 }
 build();setInterval(build,1000);
 })();
+setInterval(function(){var t=document.getElementById('fkToggle');if(t){t.textContent='⭐';t.style.width='48px';t.style.height='48px';t.style.padding='0';t.style.borderRadius='50%';t.style.fontSize='20px';t.style.right='18px';t.style.left='auto';t.style.bottom='92px';t.style.background='#1b2a4a';t.style.border='2px solid #f2b705';t.style.opacity='1';t.style.textAlign='center';}},500);
