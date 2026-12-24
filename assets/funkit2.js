@@ -1,0 +1,69 @@
+(function(){
+function build(){
+if(document.getElementById('fkBar'))return;
+const st=document.createElement('style');
+st.textContent=`#fkBar{position:fixed;left:8px;bottom:78px;z-index:2147483647;display:flex;flex-direction:column;gap:8px}
+#fkBar button{background:#fff;border:2px solid #1f7a4d;color:#123;font-size:17px;font-weight:700;border-radius:999px;padding:9px 14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#fkTools{position:fixed;left:8px;bottom:78px;z-index:2147483647;background:#fff;border:2px solid #1f7a4d;border-radius:16px;padding:10px;display:none;flex-direction:column;gap:7px;box-shadow:0 5px 18px rgba(0,0,0,.3)}
+#fkTools button{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #bbb;background:#f7f7f7}
+#fkTools button.on{background:#dff5e6;border-color:#1f7a4d;font-weight:700}
+#fkCanvas{position:fixed;inset:0;z-index:2147483646;pointer-events:none;touch-action:none}
+#fkMsg{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:2147483647;background:#fff;border:3px solid #f2b705;color:#123;font-size:34px;font-weight:800;border-radius:20px;padding:16px 24px;display:none;text-align:center;box-shadow:0 8px 25px rgba(0,0,0,.3)}
+#fkFun{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
+#fkBox{background:#fff;border-radius:20px;padding:18px;width:min(92vw,430px);max-height:88vh;overflow:auto;text-align:center}
+#fkBox .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#fkBox button{font-size:18px;padding:12px 6px;border-radius:13px;border:1px solid #ccc;background:#fff8e6}
+#fkBig{font-size:76px;min-height:105px}
+.fkPiece{position:fixed;top:-40px;z-index:2147483647;font-size:30px;pointer-events:none;animation:fkFall 2.6s linear forwards}
+@keyframes fkFall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}`;
+document.documentElement.appendChild(st);
+const cv=document.createElement('canvas');cv.id='fkCanvas';document.documentElement.appendChild(cv);
+const ctx=cv.getContext('2d');let tool='',color='#e53935',draw=false,sx=0,sy=0,snap=null;
+function resize(){const img=cv.width?ctx.getImageData(0,0,cv.width,cv.height):null;cv.width=innerWidth;cv.height=innerHeight;if(img)ctx.putImageData(img,0,0)}
+addEventListener('resize',resize);resize();
+const bar=document.createElement('div');bar.id='fkBar';
+bar.innerHTML='<button id="fkOpenTools">✏️ اوزار</button><button id="fkPraise">👏 شاباش</button><button id="fkStar">⭐ اسٹار</button><button id="fkOpenFun">🎉 فن کٹ</button>';
+document.documentElement.appendChild(bar);
+const tools=document.createElement('div');tools.id='fkTools';
+tools.innerHTML=`<button data-t="pen">✏️ قلم</button><button data-t="high">🖍️ ہائی لائٹر</button><button data-t="rect">▭ ڈبہ</button><button data-t="circle">○ دائرہ</button><button data-t="laser">🔴 لیزر</button><button data-t="erase">🧽 مٹائیں</button><label style="font-size:17px">رنگ <input id="fkColor" type="color" value="#e53935" style="width:55px;height:38px"></label><button id="fkClear">🗑️ سب صاف کریں</button><button id="fkCloseTools">✕ بند کریں</button>`;
+document.documentElement.appendChild(tools);
+const msg=document.createElement('div');msg.id='fkMsg';document.documentElement.appendChild(msg);
+function show(t){msg.textContent=t;msg.style.display='block';setTimeout(()=>msg.style.display='none',2200)}
+const fun=document.createElement('div');fun.id='fkFun';
+fun.innerHTML=`<div id="fkBox"><h2 style="margin:0 0 12px">🎉 فن کٹ <button id="fkCloseFun" style="float:left">✕</button></h2><div class="grid">
+<button data-r="🎉,🎊,✨">🎉 کنفیٹی</button><button data-r="⭐,🌟,✨">⭐ ستارے</button>
+<button data-r="❤️,💖,💕">❤️ دل</button><button data-r="🌸,🌺,🌼">🌸 پھول</button>
+<button data-r="🎈,🎈,🎈">🎈 غبارے</button><button data-r="🏆,🥇,👏">🏆 ٹرافی</button>
+<button id="fkDice">🎲 پاسا</button><button id="fkWheel">🎡 پہیہ</button>
+<button id="fkTimer">⏱️ 30 سیکنڈ</button><button id="fkPick">🙋 نام چنیں</button>
+</div><div id="fkBig">🎉</div><div id="fkText" style="font-size:24px;font-weight:700"></div></div>`;
+document.documentElement.appendChild(fun);
+const big=fun.querySelector('#fkBig'),txt=fun.querySelector('#fkText');
+function rain(list){for(let i=0;i<45;i++){const s=document.createElement('span');s.className='fkPiece';s.textContent=list[i%list.length];s.style.left=Math.random()*96+'vw';s.style.animationDelay=(Math.random()*.7)+'s';document.documentElement.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+document.getElementById('fkOpenTools').onclick=()=>{tools.style.display='flex';bar.style.display='none'};
+document.getElementById('fkCloseTools').onclick=()=>{tools.style.display='none';bar.style.display='flex';tool='';cv.style.pointerEvents='none'};
+document.getElementById('fkPraise').onclick=()=>{show('👏 شاباش! بہت خوب');rain(['👏','🎉','⭐'])};
+document.getElementById('fkStar').onclick=()=>{show('⭐ اسٹار مل گیا!');rain(['⭐','🌟','✨'])};
+document.getElementById('fkOpenFun').onclick=()=>fun.style.display='flex';
+document.getElementById('fkCloseFun').onclick=()=>fun.style.display='none';
+fun.onclick=e=>{if(e.target===fun)fun.style.display='none'};
+tools.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;tools.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cv.style.pointerEvents='auto'});
+document.getElementById('fkColor').oninput=e=>color=e.target.value;
+document.getElementById('fkClear').onclick=()=>ctx.clearRect(0,0,cv.width,cv.height);
+function pos(e){return[e.clientX,e.clientY]}
+cv.addEventListener('pointerdown',e=>{if(!tool)return;draw=true;[sx,sy]=pos(e);snap=ctx.getImageData(0,0,cv.width,cv.height);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!draw)return;const[x,y]=pos(e);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineCap='round';
+if(tool==='pen'){ctx.globalAlpha=1;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke();sx=x;sy=y}
+else if(tool==='high'){ctx.globalAlpha=.35;ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke();sx=x;sy=y;ctx.globalAlpha=1}
+else if(tool==='erase'){ctx.clearRect(x-22,y-22,44,44)}
+else if(tool==='laser'){ctx.putImageData(snap,0,0);ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill()}
+else{ctx.putImageData(snap,0,0);ctx.lineWidth=4;ctx.beginPath();if(tool==='rect')ctx.rect(sx,sy,x-sx,y-sy);else ctx.ellipse((sx+x)/2,(sy+y)/2,Math.abs(x-sx)/2,Math.abs(y-sy)/2,0,0,7);ctx.stroke()}});
+cv.addEventListener('pointerup',()=>{draw=false;if(tool==='laser'&&snap)ctx.putImageData(snap,0,0)});
+fun.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const l=b.dataset.r.split(',');big.textContent=l[0];txt.textContent='شاباش!';rain(l)});
+document.getElementById('fkDice').onclick=()=>{big.textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];txt.textContent='پاسا'};
+document.getElementById('fkWheel').onclick=()=>{const a=['⭐ اسٹار','👏 شاباش','🎉 کنفیٹی','😊 مسکراہٹ','🏆 ٹرافی','🌸 پھول'];big.textContent='🎡';txt.textContent=a[Math.floor(Math.random()*a.length)]};
+let tm=null;document.getElementById('fkTimer').onclick=()=>{let n=30;clearInterval(tm);big.textContent=n;txt.textContent='سیکنڈ باقی';tm=setInterval(()=>{n--;big.textContent=n;if(n<=0){clearInterval(tm);big.textContent='⏰';txt.textContent='وقت ختم!';rain(['🎉','⭐','👏'])}},1000)};
+document.getElementById('fkPick').onclick=()=>{const n=prompt('بچوں کے نام لکھیں، ہر نام کے بعد کوما , لگائیں');if(!n)return;const a=n.split(',').map(x=>x.trim()).filter(Boolean);big.textContent='🙋';txt.textContent=a[Math.floor(Math.random()*a.length)]};
+}
+build();setInterval(build,1000);
+})();
