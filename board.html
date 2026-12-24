@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسکرین بورڈ - MujtabaOnlineQuranAcademy</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0f3d2e;color:#fff;overflow:hidden}
+header{display:flex;gap:8px;align-items:center;padding:8px;background:#14532d;flex-wrap:wrap}
+button,label{background:#fff;color:#14532d;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:bold}
+#wrap{display:flex;height:calc(100vh - 110px)}
+#praise{width:110px;background:#e8f5e9;padding:8px;display:flex;flex-direction:column;gap:8px}
+#praise button{background:#fff8e1}
+#stage{flex:1;position:relative;background:#fff;overflow:hidden}
+#page{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#msg{position:absolute;inset:0;display:none;place-items:center;font-size:64px;font-weight:bold;color:#b45309;text-shadow:2px 2px #fff;pointer-events:none}
+footer{display:flex;gap:8px;padding:8px;background:#14532d;justify-content:center;flex-wrap:wrap}
+.active{background:#facc15!important}
+</style>
+</head>
+<body>
+<header>
+<b>اسکرین بورڈ</b>
+<label>تصویر لگائیں <input type="file" id="file" accept="image/*" hidden></label>
+<button onclick="zoom(10)">زوم +</button>
+<span id="z">100%</span>
+<button onclick="zoom(-10)">زوم -</button>
+<span>آج کے ستارے: <b id="stars">0</b> ⭐</span>
+<button onclick="addStar()">ستارہ دیں ⭐</button>
+</header>
+<div id="wrap">
+<div id="praise">
+<b style="color:#14532d">شاباش بار</b>
+<button onclick="show('ماشاء اللہ 🌟')">ماشاء اللہ</button>
+<button onclick="show('احسنت 👏')">احسنت</button>
+<button onclick="show('بارک اللہ فیک 🤲')">بارک اللہ فیک</button>
+<button onclick="show('بہت خوب 👍')">بہت خوب</button>
+<button onclick="show('دوبارہ پڑھیں 🔁')">دوبارہ پڑھیں</button>
+</div>
+<div id="stage">
+<img id="page">
+<canvas id="c"></canvas>
+<div id="msg"></div>
+</div>
+</div>
+<footer>
+<button data-tool="pen" class="tool active">✏️ قلم</button>
+<button data-tool="high" class="tool">🖍️ ہائی لائٹر</button>
+<button data-tool="rect" class="tool">▭ ڈبہ</button>
+<button data-tool="circle" class="tool">◯ دائرہ</button>
+<button data-tool="laser" class="tool">🔴 لیزر</button>
+<button data-tool="erase" class="tool">🧽 مٹائیں</button>
+<input type="color" id="color" value="#ff0000">
+<button onclick="clearAll()">سب صاف کریں</button>
+</footer>
+<script>
+let tool='pen',drawing=false,sx=0,sy=0,scale=100,stars=0;
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+function resize(){canvas.width=stage.clientWidth;canvas.height=stage.clientHeight}
+window.onresize=resize;resize();
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.tool});
+document.getElementById('file').onchange=e=>{document.getElementById('page').src=URL.createObjectURL(e.target.files[0])};
+function pos(e){let r=canvas.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
+canvas.onpointerdown=e=>{drawing=true;let p=pos(e);sx=p.x;sy=p.y;ctx.beginPath();ctx.moveTo(p.x,p.y)};
+canvas.onpointermove=e=>{if(!drawing)return;let p=pos(e);ctx.strokeStyle=document.getElementById('color').value;ctx.lineCap='round';
+if(tool=='pen'){ctx.globalAlpha=1;ctx.lineWidth=4;ctx.lineTo(p.x,p.y);ctx.stroke()}
+if(tool=='high'){ctx.globalAlpha=.35;ctx.lineWidth=22;ctx.lineTo(p.x,p.y);ctx.stroke()}
+if(tool=='erase'){ctx.globalAlpha=1;ctx.clearRect(p.x-20,p.y-20,40,40)}
+if(tool=='laser'){ctx.globalAlpha=1;ctx.fillStyle='red';ctx.beginPath();ctx.arc(p.x,p.y,10,0,7);ctx.fill()}
+};
+canvas.onpointerup=e=>{if(!drawing)return;drawing=false;let p=pos(e);ctx.globalAlpha=1;ctx.strokeStyle=document.getElementById('color').value;ctx.lineWidth=4;
+if(tool=='rect')ctx.strokeRect(sx,sy,p.x-sx,p.y-sy);
+if(tool=='circle'){ctx.beginPath();ctx.ellipse((sx+p.x)/2,(sy+p.y)/2,Math.abs(p.x-sx)/2,Math.abs(p.y-sy)/2,0,0,7);ctx.stroke()}
+};
+function clearAll(){ctx.clearRect(0,0,canvas.width,canvas.height)}
+function zoom(d){scale=Math.max(50,Math.min(300,scale+d));document.getElementById('z').textContent=scale+'%';document.getElementById('page').style.transform='scale('+(scale/100)+')'}
+function show(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='grid';setTimeout(()=>m.style.display='none',2000)}
+function addStar(){stars++;document.getElementById('stars').textContent=stars;show('⭐ شاباش ⭐')}
+</script>
+</body>
+</html>
