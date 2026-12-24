@@ -16,9 +16,9 @@ st.textContent=`#fkToggle{position:fixed;right:0;bottom:150px;z-index:2147483647
 #fkMsg{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;background:#14532d;border:4px solid #f2b705;color:#ffe082;border-radius:22px;padding:22px 38px;display:none;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #fkMsg .ar{font-size:52px;font-weight:800;line-height:1.3}
 #fkMsg .en{font-size:24px;font-weight:700;color:#fff}
-#fkFun{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
-#fkBox{background:#fff;border-radius:20px;padding:18px;width:min(92vw,430px);max-height:88vh;overflow:auto;text-align:center}
-#fkBox .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#fkFun{position:fixed;top:0;right:0;bottom:0;z-index:2147483647;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
+#fkBox{background:#fff;border-radius:20px;padding:18px;width:min(92vw,200px);height:100vh;overflow:auto;text-align:center}
+#fkBox .grid{display:grid;grid-template-columns:1fr ;gap:9px}
 #fkBox button{font-size:18px;padding:12px 6px;border-radius:13px;border:1px solid #ccc;background:#fff8e6}
 #fkBig{font-size:76px;min-height:105px}
 .fkPiece{position:fixed;top:-40px;z-index:2147483647;font-size:30px;pointer-events:none;animation:fkFall 2.6s linear forwards}
