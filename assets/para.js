@@ -159,7 +159,7 @@ function drawHighlight(){
     const a = ayahs[S.ayah], F = AYAH_C[CFG.ayah], R = RING_C[CFG.ring];
     const fill = F[1] === null ? col(a, 66, 0.62) : F[1];
     const stroke = R[1] === null ? col(a, 30, 1) : R[1];
-                segments(a).forEach(s => el("rect", { x:s.x0-4, y:s.y0-6, width:s.x1-s.x0+8, height:s.y1-s.y0+12, rx:4, fill, stroke, "stroke-width":2.8 }, gOf(s.p)));
+                        segments(a).forEach(s => el("rect", { x:s.x0-4, y:s.y0-6, width:s.x1-s.x0+8, height:s.y1-s.y0+9, rx:4, fill, stroke, "stroke-width":2.8 }, gOf(s.p)));
   }
   if (S.mode === "mistake" && S.lock !== null) word(tokens[S.lock], bad[1], bad[2], "pulse");
   if (S.mode === "track" && S.pos !== null) {
