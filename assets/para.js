@@ -1,4 +1,3 @@
-
 (function(){
 'use strict';
 const Q = window.QK, PAGES = Q.pages;
@@ -44,11 +43,10 @@ const S = { mode:"idle", ayah:null, pos:null, lock:null, from:null, flash:null, 
 /* ---------- ٹوکن بنانا ---------- */
 function tokenize(){
   tokens = []; words = []; ayahs = [];
-  // surah / num = the ayah that the first token on these pages belongs to (0-based surah index)
   let surah = Q.init[0] - 1, num = Q.init[1];
   const mk = () => ({ id:ayahs.length, surah, num, hue:0, toks:[], words:[] });
   let cur = mk(); ayahs.push(cur);
-  const newSurah = (s) => {           // a surah header (or the page break before al-Baqarah)
+  const newSurah = (s) => {
     surah = s; num = 1;
     if (!cur.toks.length) { cur.surah = surah; cur.num = num; }
     else { cur = mk(); ayahs.push(cur); }
@@ -77,7 +75,7 @@ function tokenize(){
     });
   });
   if (!cur.toks.length) ayahs.pop();
-  ayahs.forEach((a,i) => { a.hue = (i * 137.508) % 360; a.sat = 70; a.light = (i % 2) ? 68 : 76; });  // v6.4: mid-strength ayah tints
+  ayahs.forEach((a,i) => { a.hue = (i * 137.508) % 360; a.sat = 70; a.light = (i % 2) ? 68 : 76; });
 }
 
 /* ---------- ڈرائنگ ---------- */
@@ -159,7 +157,7 @@ function drawHighlight(){
   const cur = CUR_C[CFG.cur], bad = BAD_C[CFG.bad];
   if (S.mode === "ayah" && S.ayah !== null) {
     const a = ayahs[S.ayah], F = AYAH_C[CFG.ayah], R = RING_C[CFG.ring];
-    const fill = F[1] === null ? col(a, 66, 0.62) : F[1];  // v6.4: mid-strength (v6.2 was 52/.85, v6.3 was 76/.40)
+    const fill = F[1] === null ? col(a, 66, 0.62) : F[1];
     const stroke = R[1] === null ? col(a, 30, 1) : R[1];
     segments(a).forEach(s => el("rect", { x:s.x0-4, y:s.y0+2, width:s.x1-s.x0+8, height:s.y1-s.y0-4, rx:8, fill, stroke, "stroke-width":2.8 }, gOf(s.p)));
   }
@@ -187,10 +185,11 @@ function updateUI(){
   }
   $("status").innerHTML = main + "<small>" + sub + "</small>";
   const tr = S.mode === "track";
-  $("bPrev").disabled = !tr; $("bNext").disabled = !tr;
+  const canMove = tr || S.mode === "ayah";
+  $("bPrev").disabled = !canMove; $("bNext").disabled = !canMove;
   $("bBad").disabled = !(tr && S.lock === null);
   $("bOk").disabled = S.lock === null;
-  $("bAuto").disabled = !tr; $("bAuto").classList.toggle("on", !!S.auto);
+  $("bAuto").disabled = !canMove; $("bAuto").classList.toggle("on", !!S.auto);
   $("bAuto").querySelector(".i").textContent = S.auto ? "⏸" : "▶";
   $("bAuto").querySelector(".l").textContent = T(S.auto ? "stop" : "auto");
   $("bClear").disabled = S.mode === "idle";
@@ -245,10 +244,21 @@ function step(d){
   S.pos = n; S.ayah = tokens[words[n]].a; render(); reveal(tokens[words[n]]);
   return !crossing;
 }
+function stepAyah(d){
+  if (S.mode !== "ayah" || S.ayah === null) return false;
+  const n = S.ayah + d;
+  if (n < 0 || n >= ayahs.length) { stopAuto(); render(); return false; }
+  S.ayah = n; S.pos = null; S.lock = null; S.flash = null;
+  render(); reveal(tokens[ayahs[n].toks[0]]);
+  return true;
+}
 function toggleAuto(){
-  if (S.mode !== "track") return;
+  if (S.mode !== "track" && S.mode !== "ayah") return;
   if (S.auto) { stopAuto(); updateUI(); return; }
-  S.auto = setInterval(() => { if (!step(1)) { stopAuto(); updateUI(); } }, +$("spd").value);
+  S.auto = setInterval(() => {
+    const ok = S.mode === "track" ? step(1) : stepAyah(1);
+    if (!ok) { stopAuto(); updateUI(); }
+  }, +$("spd").value);
   updateUI();
 }
 
@@ -262,8 +272,8 @@ $("wrap").addEventListener("click", e => {
   if (S.mode === "track" && t.a === S.ayah && t.type === "w") { S.pos = t.gi; render(); return; }
   selectAyah(t.a);
 });
-$("bPrev").onclick = () => step(-1);
-$("bNext").onclick = () => step(1);
+$("bPrev").onclick = () => { stopAuto(); S.mode === "track" ? step(-1) : stepAyah(-1); updateUI(); };
+$("bNext").onclick = () => { stopAuto(); S.mode === "track" ? step(1) : stepAyah(1); updateUI(); };
 $("bBad").onclick  = () => { if (S.mode === "track" && S.lock === null) flagMistake(tokens[words[S.pos]]); };
 $("bOk").onclick   = corrected;
 $("bAuto").onclick = toggleAuto;
@@ -275,7 +285,7 @@ $("gap").oninput = () => { G = +$("gap").value; $("gapv").textContent = ud(G); c
 addEventListener("keydown", e => {
   const tg = e.target.tagName; if (tg === "INPUT" || tg === "SELECT") return;
   const k = e.key;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;   // براؤزر کا اپنا زوم (Ctrl +) نہ روکیں
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === "+" || k === "=") { e.preventDefault(); zoomStep(1); return; }
   if (k === "-" || k === "_") { e.preventDefault(); zoomStep(-1); return; }
   if (k === "0") { e.preventDefault(); setZoom(1); return; }
@@ -327,9 +337,7 @@ function setHdr(){ document.documentElement.style.setProperty("--hdr", $("hdr").
 addEventListener("resize", setHdr);
 if (window.ResizeObserver) new ResizeObserver(setHdr).observe($("hdr"));
 
-/* ---------- صفحہ زوم (۵۰٪ تا ۲۵۰٪) ---------- */
-// تصویر اور SVG ایک ہی ڈبے (.pg) میں ہیں اور SVG کا viewBox تصویر کے پکسلز میں ہے،
-// اس لیے ڈبے کی چوڑائی بدلنے سے ہائی لائٹ ہر زوم پر تصویر کے ساتھ بالکل جڑی رہتی ہے۔
+/* ---------- صفحہ زوم ---------- */
 const ZKEY = "qk-zoom", ZMIN = 0.5, ZMAX = 2.5, ZSTEP = 0.25;
 let Z = 1;
 try { const z = parseFloat(localStorage.getItem(ZKEY)); if (z >= ZMIN && z <= ZMAX) Z = Math.round(z / ZSTEP) * ZSTEP; } catch(e) {}
@@ -346,7 +354,6 @@ function applyZoom(){
 function setZoom(z){
   z = Math.min(ZMAX, Math.max(ZMIN, Math.round(z / ZSTEP) * ZSTEP));
   if (z === Z) { applyZoom(); return; }
-  // جو صفحہ اسکرین کے بیچ میں ہے، زوم کے بعد بھی وہی جگہ بیچ میں رہے
   const mid = innerHeight * 0.45, i = curPage, e0 = $("pg" + i), r0 = e0 ? e0.getBoundingClientRect() : null;
   const f = r0 && r0.height ? (mid - r0.top) / r0.height : 0;
   Z = z; try { localStorage.setItem(ZKEY, String(Z)); } catch(e) {}
@@ -372,7 +379,7 @@ addEventListener("qk-lang", () => {
 $("gapv").textContent = ud(G);
 tokenize(); buildPages(); applyZoom(); markSel(); render();
 
-/* ---------- سورت پر جانا (#s18 وغیرہ) ---------- */
+/* ---------- سورت پر جانا ---------- */
 function goSurah(n, smooth){
   const st = (Q.starts || []).find(x => x[0] === n); if (!st) return false;
   const sec = $("pg" + st[1]); if (!sec) return false;
@@ -382,7 +389,7 @@ function goSurah(n, smooth){
   return true;
 }
 window.QK_goSurah = goSurah;
-window.QK_ayahs = () => ayahs.map(a => [a.surah + 1, a.num, a.words.length]);  // جانچ کے لیے
+window.QK_ayahs = () => ayahs.map(a => [a.surah + 1, a.num, a.words.length]);
 function fromHash(smooth){
   const m = /^#s(\d+)$/.exec(location.hash || "");
   if (m) goSurah(+m[1], smooth);
